@@ -1,87 +1,216 @@
-# smba-backend
+# Social Media Branding Agent
 
-The backend API for the Social Media Branding Agent (SMBA) project, built using Google Agent Development Kit (ADK).
+AI-powered social media content generator using Google Agent Development Kit (ADK), Imagen, Veo, and Text-to-Speech.
 
-![Social Media Branding Agent Architecture](images/smba-architecture.png)
+## Features
 
-### Installation
-1. **Make sure if poetry is installed for package management**
-    ```bash
-    pipx install poetry
-    ```
+- 🐦 **Twitter Posts** - AI-generated tweets with optimal character count
+- 📸 **Instagram Posts** - AI-generated images with captions
+- 🎬 **YouTube Videos** - AI-generated videos with audio narration
+- 🎵 **TikTok Videos** - Short-form videos with background audio
+- ☁️ **GCS Integration** - Automatic upload of all media assets
 
-2.  **Activate virtual environment (it is automatically created by poetry):**
-    Doc: https://python-poetry.org/docs/basic-usage/#using-your-virtual-environment
-    requires Python version >=3.12
-    ```bash
-    cd agents
-    eval $(poetry env activate)
-    ```
+---
 
-3.  **Install Dependencies:**
-    ```bash
-    poetry install
-    ```
+## Prerequisites
 
-4. **Create .env file (under smba-backend folder)**
-    ```bash
-    touch src/agents/.env
-    ```
+- Python 3.9 or higher
+- Google Cloud Project with enabled APIs:
+  - Vertex AI API
+  - Cloud Storage API  
+  - Cloud Text-to-Speech API
+  - Generative Language API (for Gemini)
+- Google Cloud Service Account with appropriate permissions
 
-    Fill the `.env` file with below content
-    ```
-    GOOGLE_GENAI_USE_VERTEXAI=FALSE
-    GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_API_KEY_HERE
-    X_API_KEY=PASTE_YOUR_ACTUAL_API_KEY_HERE
-    GOOGLE_CLOUD_PROJECT=PASTE_YOUR_ACTUAL_PROJECT_ID_HERE
-    GOOGLE_CLOUD_LOCATION=us-central1
-    ```
+---
 
+## Installation
 
-### Running the Application
+### 1. Clone the Repository
+```bash
+git clone https://github.com/thejas-n/social-meadia-branding-agent.git
+cd social-meadia-branding-agent
+```
 
-1.  **Ensure you are under the agents dir(contains the toml file) and virtual environment is activated.**
-    ```bash
-    eval $(poetry env activate)
-    ```
+### 2. Create Virtual Environment
+```bash
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-1.  **Make sure you've authenticated to Google Cloud**:
-    ```bash
-    gcloud auth list
-    ```
-    ```bash
-    gcloud config set project <PROJECT_ID>
-    ```
+### 3. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-2.  **Run the following command to launch the dev UI:**
-    ```bash
-    poetry run start
-    ```
+### 4. Set Up Google Cloud Credentials
 
-    You should see output similar to this:
-    ```
-    INFO:     Will watch for changes in these directories: ['/workspaces/SocialMediaBrandingAgent/agents']
-    INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-    INFO:     Started reloader process [15238] using StatReload
-    INFO:     Started server process [15288]
-    INFO:     Waiting for application startup.
-    INFO:     Application startup complete.
-    ```
+**a) Download Service Account Key:**
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Navigate to **IAM & Admin > Service Accounts**
+3. Create a new service account or select existing one
+4. Grant these roles:
+   - `Vertex AI User`
+   - `Storage Object Admin`
+   - `Cloud Text-to-Speech User`
+5. Create and download JSON key file
+6. Place the JSON file in the `src/` directory
 
-### Testing the Agent
+**Example path:** `src/your-project-id-xxxxx.json`
 
-Open your web browser to visit:
+**b) Set Environment Variable:**
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS="src/your-project-id-xxxxx.json"
+```
 
-`http://0.0.0.0:8080`
+### 5. Create `.env` File
+Create a `.env` file in the project root:
 
-Selet "agents" agent > Type "https://x.com/elonmusk" in chat input > Enter
+```bash
+touch .env
+```
 
-### Docker Build and Run
+Fill in the following values:
+```env
+GOOGLE_API_KEY=your_google_ai_api_key_here
+GOOGLE_CLOUD_PROJECT=your_project_id_here
+GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_APPLICATION_CREDENTIALS=src/your-service-account-key.json
+```
+
+**Where to get these:**
+- `GOOGLE_API_KEY`: Get from [Google AI Studio](https://makersuite.google.com/app/apikey)
+- `GOOGLE_CLOUD_PROJECT`: Your GCP project ID
+- `GOOGLE_CLOUD_LOCATION`: Region for Vertex AI (use `us-central1`)
+- `GOOGLE_APPLICATION_CREDENTIALS`: Path to your service account JSON file
+
+### 6. Create GCS Bucket
+```bash
+# Create a public bucket for storing generated assets
+gsutil mb -p YOUR_PROJECT_ID gs://social-branding-agents-assets
+
+# Make it publicly accessible
+gsutil iam ch allUsers:objectViewer gs://social-branding-agents-assets
+```
+
+---
+
+## Running the Application
+
+### Start the Server
+```bash
+source venv/bin/activate  # Activate virtual environment
+python src/main.py
+```
+
+You should see:
+```
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     Application startup complete.
+```
+
+### Access the Web UI
+Open your browser and navigate to:
+
+**http://localhost:8080**
+
+---
+
+## Usage
+
+1. Select the **"agents"** agent from the dropdown
+2. Type your campaign prompt (e.g., "Create a campaign for a new AI productivity tool")
+3. Press **Enter** and wait for generation (~2-3 minutes)
+4. Receive:
+   - Twitter post text
+   - Instagram image + caption (with GCS URL)
+   - YouTube video + description (with GCS URL)
+   - TikTok video + description (with GCS URL)
+
+---
+
+## Project Structure
+
+```
+social-media-branding-agent/
+├── src/
+│   ├── main.py                          # FastAPI server
+│   ├── your-project-key.json            # Service account (not in Git)
+│   └── agents/
+│       ├── agent.py                     # Main orchestrator
+│       ├── schemas.py                   # Data models
+│       ├── prompt.py                    # Agent prompts
+│       ├── twitter_tools.py             # Twitter API tools
+│       ├── video_editing_tools.py       # Video assembly
+│       └── sub_agents/
+│           ├── idea_generation/         # Campaign ideas
+│           ├── image_generation/        # Imagen integration
+│           ├── video_generation/        # Veo integration
+│           └── audio_generation/        # Text-to-Speech
+├── .env                                 # Environment variables (not in Git)
+├── .gitignore                           # Excludes credentials
+├── requirements.txt                     # Python dependencies
+├── Dockerfile                           # Container configuration
+└── README.md                            # This file
+```
+
+---
+
+## Troubleshooting
+
+### Error: API not enabled
+```
+403 [API_NAME] has not been used in project...
+```
+**Solution:** Enable the API at the provided URL in the error message.
+
+### Error: Permission denied
+```
+403 Permission 'storage.buckets.get' denied...
+```
+**Solution:** Grant your service account the required IAM roles.
+
+### Error: Invalid API key
+```
+400 API key not valid
+```
+**Solution:** Generate a new API key from [Google AI Studio](https://makersuite.google.com/app/apikey).
+
+---
+
+## Docker Build and Run
 
 ```bash
 # Build the image
-docker build -t agent-backend .
+docker build -t social-media-agent .
 
 # Run the container
-docker run -p 8080:8080 agent-backend
+docker run -p 8080:8080 \
+  -e GOOGLE_API_KEY=your_key \
+  -e GOOGLE_CLOUD_PROJECT=your_project \
+  -v $(pwd)/src/your-key.json:/app/src/your-key.json \
+  social-media-agent
 ```
+
+---
+
+## Cost Considerations
+
+Approximate costs per generation:
+- **Gemini (Idea Generation)**: ~$0.001
+- **Imagen (Image Generation)**: ~$0.02
+- **Veo (Video Generation)**: ~$0.10
+- **Text-to-Speech (Audio)**: ~$0.006
+- **Total per campaign**: ~$0.13
+
+---
+
+## License
+
+MIT License
+
+---
+
+## Support
+
+For issues or questions, please open an issue on [GitHub](https://github.com/thejas-n/social-meadia-branding-agent/issues).
