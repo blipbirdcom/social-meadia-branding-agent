@@ -204,13 +204,3 @@ Approximate costs per generation:
 - **Total per campaign**: ~$0.13
 
 ---
-
-## License
-
-MIT License
-
----
-
-## Support
-
-For issues or questions, please open an issue on [GitHub](https://github.com/thejas-n/social-meadia-branding-agent/issues).
