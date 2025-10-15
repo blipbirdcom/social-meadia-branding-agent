@@ -197,10 +197,10 @@ docker run -p 8080:8080 \
 ## Cost Considerations
 
 Approximate costs per generation:
-- **Gemini (Idea Generation)**: ~$0.001
-- **Imagen (Image Generation)**: ~$0.02
-- **Veo (Video Generation)**: ~$0.10
-- **Text-to-Speech (Audio)**: ~$0.006
-- **Total per campaign**: ~$0.13
+- **Gemini (Idea Generation)**: ~$0.01
+- **Imagen (Image Generation)**: ~$0.20–$0.40
+- **Veo (Video Generation)**: ~$1.50–$3.00
+- **Text-to-Speech (Audio)**: ~$$0.01
+- **Total per campaign**: ~$$1.70 – $3.42
 
 ---
